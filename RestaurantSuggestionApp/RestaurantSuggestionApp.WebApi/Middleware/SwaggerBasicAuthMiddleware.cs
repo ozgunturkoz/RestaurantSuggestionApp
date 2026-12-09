@@ -3,16 +3,19 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace RestaurantSuggestionApp.WebApi.Middleware;
 
 public class SwaggerBasicAuthMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly IConfiguration _configuration;
 
-    public SwaggerBasicAuthMiddleware(RequestDelegate next)
+    public SwaggerBasicAuthMiddleware(RequestDelegate next, IConfiguration configuration)
     {
         _next = next;
+        _configuration = configuration;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -30,7 +33,13 @@ public class SwaggerBasicAuthMiddleware
                     var username = credentials.Length > 0 ? credentials[0] : "";
                     var password = credentials.Length > 1 ? credentials[1] : "";
 
-                    if (username == "ozgun" && password == "CHANGE_ME")
+                    // Kullanıcı adı ve şifre koddan değil yapılandırmadan okunur
+                    // (ör. ortam değişkeni: SwaggerAuth__Username, SwaggerAuth__Password).
+                    var expectedUser = _configuration["SwaggerAuth:Username"];
+                    var expectedPassword = _configuration["SwaggerAuth:Password"];
+
+                    if (!string.IsNullOrEmpty(expectedUser) && !string.IsNullOrEmpty(expectedPassword)
+                        && username == expectedUser && password == expectedPassword)
                     {
                         await _next(context);
                         return;

@@ -66,7 +66,7 @@ namespace RestaurantSuggestionApp.Business.Services
                 ?? _configuration["EmailSettings__SenderEmail"]
                 ?? Environment.GetEnvironmentVariable("EmailSettings__SenderEmail")
                 ?? Environment.GetEnvironmentVariable("SENDER_EMAIL")
-                ?? "your-email@gmail.com";
+                ?? "";
 
             var senderName = _configuration["EmailSettings:SenderName"] ?? "Sofra Restoran Sistemi";
 
